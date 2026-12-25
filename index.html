@@ -551,7 +551,7 @@
                 <div id="tName" class="info-val">-</div>
               </div>
               <div class="info-item">
-                <div class="info-label">No. KP (4 Angka Akhir)</div>
+                <div class="info-label">No. KP / Passport (4 Akhir)</div>
                 <div id="tIcMask" class="info-val">-</div>
               </div>
               <div class="info-item">
@@ -599,9 +599,16 @@
     const SHEET_GID = "591191830";
     const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&gid=${SHEET_GID}`;
 
-    const norm = v => String(v || "").replace(/[\s-]/g, "").toUpperCase().trim();
-    const last4Only = rawIc => {
-      const cleaned = norm(rawIc);
+    // Normalisasi IC & Passport: buang label PASSPORT/NO./IC serta simbol
+    const norm = v =>
+      String(v || "")
+        .toUpperCase()
+        .replace(/\b(PASSPORT|PASPORT|NO\.?|IC)\b/g, "")
+        .replace(/[^A-Z0-9]/g, "")
+        .trim();
+
+    const last4Only = rawId => {
+      const cleaned = norm(rawId);
       return cleaned ? cleaned.slice(-4) : "0000";
     };
 
@@ -709,8 +716,8 @@
         const q = norm(raw);
 
         const ticket = rows.find(row => {
-          const cellIc = norm(row["KAD PENGENALAN"]);
-          return cellIc && cellIc !== "-" && cellIc !== "IC" && cellIc === q;
+          const cellId = norm(row["KAD PENGENALAN"]);
+          return cellId && cellId !== "-" && cellId !== "IC" && cellId === q;
         }) || null;
 
         if (!ticket) {
