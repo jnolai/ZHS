@@ -197,7 +197,7 @@
       border-radius: 10px;
       font-size: 0.88rem;
       display: none;
-      max-width: 320px;
+      max-width: 360px;
     }
     .status.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); }
     .status.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); }
@@ -367,7 +367,7 @@
 
     .info-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px 16px;
       border-top: 1.5px solid var(--t-line);
       border-bottom: 1.5px solid var(--t-line);
@@ -486,7 +486,7 @@
     </section>
 
     <section id="ticketStage" class="ticket-stage">
-      <article id="ticketCard" class="ticket-card ticket-theme-ruby">
+      <article id="ticketCard" class="ticket-card ticket-theme-gold">
         <div class="foil-sweep" aria-hidden="true"></div>
 
         <div class="ticket-main">
@@ -496,7 +496,7 @@
             <div class="kicker">PAS MASUK RASMI</div>
 
             <div class="ticket-head-row">
-              <div id="tNo" class="ticket-no">ZHS-5714</div>
+              <div id="tNo" class="ticket-no">ZHS-0000</div>
               <div class="badge-sah">● TIKET SAH</div>
             </div>
 
@@ -505,19 +505,19 @@
             <div class="info-grid">
               <div class="info-item">
                 <div class="info-label">Nama Peserta</div>
-                <div id="tName" class="info-val">HAMIZAH BINTI MOHD YUSOF</div>
+                <div id="tName" class="info-val">-</div>
               </div>
               <div class="info-item">
                 <div class="info-label">No. KP (4 Angka Akhir)</div>
-                <div id="tIcMask" class="info-val">••••5714</div>
+                <div id="tIcMask" class="info-val">-</div>
               </div>
               <div class="info-item">
                 <div class="info-label">Instruktor / Sesi</div>
-                <div id="tSession" class="info-val">ZIN MELL ZIN AZY ZIN POSH (8PM - 9.30PM)</div>
+                <div id="tSession" class="info-val">-</div>
               </div>
               <div class="info-item">
                 <div class="info-label">Tiket &amp; Pakej</div>
-                <div id="tPkg" class="info-val">RM 25 until 21/12/2026</div>
+                <div id="tPkg" class="info-val">-</div>
               </div>
             </div>
 
@@ -529,7 +529,7 @@
           <div class="stub-box">
             <div class="stub-vertical">ZED HYPER STUDIO</div>
           </div>
-          <div id="stubNo" class="stub-sub">ZHS-5714 • PAS MASUK</div>
+          <div id="stubNo" class="stub-sub">ZHS-0000 • PAS MASUK</div>
         </aside>
       </article>
     </section>
@@ -538,15 +538,10 @@
   </main>
 
   <script>
-    const API_URL = "";
-
-    const SAMPLE_DATA = [
-      { "NAMA": "Kasumaiha binti Mahajir", "KAD PENGENALAN": "731231-71-5070", "INSTRUKTOR": "ZIN IJAN & ZIN EAN (10.30AM - 11.30AM)", "TIKET & PAKEJ": "RM 25 until 21/12/2026" },
-      { "NAMA": "Joeey", "KAD PENGENALAN": "A3055368", "INSTRUKTOR": "MASTERCLASS FITHOP CHRISTINA (4PM - 5.30PM)", "TIKET & PAKEJ": "RM 25 until 21/12/2026" },
-      { "NAMA": "Hamizah binti Mohd Yusof", "KAD PENGENALAN": "871107145714", "INSTRUKTOR": "ZIN MELL ZIN AZY ZIN POSH (8PM - 9.30PM)", "TIKET & PAKEJ": "RM 25 until 21/12/2026" },
-      { "NAMA": "Camelia", "KAD PENGENALAN": "891123125498", "INSTRUKTOR": "ZIN MELL ZIN AZY ZIN POSH (8PM - 9.30PM)", "TIKET & PAKEJ": "RM 25 until 21/12/2026" },
-      { "NAMA": "Watie", "KAD PENGENALAN": "840417145988", "INSTRUKTOR": "ZIN IZ & ZIN NAT (6PM - 7.30PM)", "TIKET & PAKEJ": "Rm25" }
-    ];
+    // Sambungan terus ke Google Sheet anda
+    const SHEET_ID = "1SBNDl5w6MwwSfevwrO_gAG_gZ5bCb5-1Av-6MgXQhks";
+    const SHEET_GID = "591191830";
+    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
 
     const norm = v => String(v || "").replace(/[\s-]/g, "").toUpperCase().trim();
     const last4Only = rawIc => {
@@ -610,6 +605,25 @@
       ticketStage.style.display = "block";
     }
 
+    // Baca terus baris dari Google Sheet (gviz JSONP/Text)
+    async function fetchSheetRows() {
+      const res = await fetch(GVIZ_URL);
+      if (!res.ok) throw new Error("Gagal capai Google Sheet");
+      const text = await res.text();
+      const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+      const data = JSON.parse(jsonStr);
+
+      const cols = data.table.cols.map(c => String(c.label || "").trim().toUpperCase());
+      return (data.table.rows || []).map(r => {
+        const obj = {};
+        cols.forEach((colName, idx) => {
+          const cell = r.c && r.c[idx];
+          obj[colName] = cell && cell.v !== null ? (cell.f || String(cell.v)) : "";
+        });
+        return obj;
+      });
+    }
+
     async function handleSearch() {
       const raw = document.getElementById("icInput").value.trim();
       const statusBox = document.getElementById("statusBox");
@@ -625,15 +639,13 @@
       statusBox.textContent = "Menyemak tiket...";
 
       try {
-        let ticket = null;
-        if (API_URL) {
-          const res = await fetch(`${API_URL}?ic=${encodeURIComponent(raw)}`);
-          const json = await res.json();
-          if (json.found) ticket = json.ticket;
-        } else {
-          const q = norm(raw);
-          ticket = SAMPLE_DATA.find(row => norm(row["KAD PENGENALAN"]) === q) || null;
-        }
+        const rows = await fetchSheetRows();
+        const q = norm(raw);
+
+        const ticket = rows.find(row => {
+          const cellIc = norm(row["KAD PENGENALAN"]);
+          return cellIc && cellIc !== "-" && cellIc !== "IC" && cellIc === q;
+        }) || null;
 
         if (!ticket) {
           statusBox.className = "status err";
@@ -646,25 +658,9 @@
         renderTicket(ticket);
       } catch (e) {
         statusBox.className = "status err";
-        statusBox.textContent = "Ralat menyambung ke sumber data.";
+        statusBox.textContent = "Gagal membaca Sheet. Pastikan akses Sheet ditetapkan kepada 'Anyone with the link' (Viewer).";
       }
     }
-
-    // PWA inline manifest (untuk sokongan standalone apabila dibungkus/diuji)
-    const pwaManifest = {
-      name: "Semak Tiket ZHS",
-      short_name: "Semak ZHS",
-      start_url: "./",
-      display: "standalone",
-      background_color: "#070912",
-      theme_color: "#070912"
-    };
-    const manifestLink = document.createElement("link");
-    manifestLink.rel = "manifest";
-    manifestLink.href = URL.createObjectURL(
-      new Blob([JSON.stringify(pwaManifest)], { type: "application/manifest+json" })
-    );
-    document.head.appendChild(manifestLink);
 
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("copy", e => e.preventDefault());
