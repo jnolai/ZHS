@@ -200,7 +200,7 @@
       border-radius: 10px;
       font-size: 0.88rem;
       display: none;
-      max-width: 360px;
+      max-width: 460px;
     }
     .status.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); }
     .status.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); }
@@ -520,9 +520,9 @@
     <section class="search-panel">
       <div class="brand-tag">Zed Hyper Studio</div>
       <h1>Semak Tiket — GRAND OPENING ZHS</h1>
-      <p class="hint">Masukkan No. Kad Pengenalan atau Passport untuk menyemak tiket anda.</p>
+      <p class="hint">Masukkan No. Kad Pengenalan, Passport atau No. Telefon untuk menyemak tiket anda.</p>
       <div class="input-row">
-        <input id="icInput" type="text" placeholder="Contoh: 990101149999 atau A0000000" autocomplete="off" />
+        <input id="icInput" type="text" placeholder="Contoh: 990101-14-9999, A0000000 atau 012-822 2362" autocomplete="off" />
         <button id="btnSearch" type="button">Semak</button>
       </div>
       <div id="statusBox" class="status"></div>
@@ -551,7 +551,7 @@
                 <div id="tName" class="info-val">-</div>
               </div>
               <div class="info-item">
-                <div class="info-label">No. KP / Passport (4 Akhir)</div>
+                <div id="tIcLabel" class="info-label">No. KP / Passport (4 Akhir)</div>
                 <div id="tIcMask" class="info-val">-</div>
               </div>
               <div class="info-item">
@@ -607,6 +607,15 @@
         .replace(/[^A-Z0-9]/g, "")
         .trim();
 
+    // Normalisasi No. Telefon kepada digit sahaja (buang +60 / awalan 60 / 0 untuk padanan fleksibel)
+    const normPhone = v => {
+      let digits = String(v || "").replace(/\D/g, "");
+      if (digits.startsWith("0060")) digits = digits.slice(4);
+      else if (digits.startsWith("60") && digits.length >= 11) digits = digits.slice(2);
+      else if (digits.startsWith("0") && digits.length >= 10) digits = digits.slice(1);
+      return digits;
+    };
+
     const last4Only = rawId => {
       const cleaned = norm(rawId);
       return cleaned ? cleaned.slice(-4) : "0000";
@@ -653,14 +662,18 @@
       ticketCard.style.setProperty("--ry", ry.toFixed(2) + "deg");
     });
 
-    function renderTicket(t) {
-      const last4 = last4Only(t["KAD PENGENALAN"]);
+    function renderTicket(t, matchedByPhone = false) {
+      const sourceId = matchedByPhone ? (t["NO.TELEFON"] || t["KAD PENGENALAN"]) : t["KAD PENGENALAN"];
+      const last4 = last4Only(sourceId);
       const ticketCode = "ZHS-" + last4;
 
       ticketCard.className = "ticket-card " + getSessionTheme(t["INSTRUKTOR"]);
       document.getElementById("tNo").textContent = ticketCode;
       document.getElementById("stubNo").textContent = ticketCode + " • PAS MASUK";
       document.getElementById("tName").textContent = String(t["NAMA"] || "-").toUpperCase();
+      document.getElementById("tIcLabel").textContent = matchedByPhone
+        ? "No. Telefon (4 Akhir)"
+        : "No. KP / Passport (4 Akhir)";
       document.getElementById("tIcMask").textContent = "••••" + last4;
       document.getElementById("tPkg").textContent = t["TIKET & PAKEJ"] || "-";
       document.getElementById("tSession").textContent = t["INSTRUKTOR"] || "-";
@@ -704,7 +717,7 @@
 
       if (!raw) {
         statusBox.className = "status err";
-        statusBox.textContent = "Sila masukkan nombor Kad Pengenalan atau Passport.";
+        statusBox.textContent = "Sila masukkan No. Kad Pengenalan, Passport atau No. Telefon.";
         return;
       }
 
@@ -713,22 +726,36 @@
 
       try {
         const rows = await fetchSheetRows();
-        const q = norm(raw);
+        const qId = norm(raw);
+        const qPhone = normPhone(raw);
 
-        const ticket = rows.find(row => {
+        // 1. Carian utama: No. KP / Passport
+        let matchedByPhone = false;
+        let ticket = rows.find(row => {
           const cellId = norm(row["KAD PENGENALAN"]);
-          return cellId && cellId !== "-" && cellId !== "IC" && cellId === q;
+          return cellId && cellId !== "-" && cellId !== "IC" && cellId === qId;
         }) || null;
+
+        // 2. Fallback: jika tiada padanan IC/Passport, semak No. Telefon
+        if (!ticket && qPhone.length >= 7) {
+          ticket = rows.find(row => {
+            const cellPhone = normPhone(row["NO.TELEFON"]);
+            return cellPhone && cellPhone === qPhone;
+          }) || null;
+          if (ticket) matchedByPhone = true;
+        }
 
         if (!ticket) {
           statusBox.className = "status err";
-          statusBox.textContent = "Rekod tidak ditemui.";
+          statusBox.textContent = "Rekod tidak ditemui (IC, Passport & No. Telefon tiada padanan).";
           return;
         }
 
         statusBox.className = "status ok";
-        statusBox.textContent = "✓ Tiket sah ditemui.";
-        renderTicket(ticket);
+        statusBox.textContent = matchedByPhone
+          ? "✓ Tiket sah ditemui (padanan No. Telefon)."
+          : "✓ Tiket sah ditemui.";
+        renderTicket(ticket, matchedByPhone);
       } catch (e) {
         statusBox.className = "status err";
         statusBox.textContent = "Gagal membaca Sheet. Pastikan akses Sheet ditetapkan kepada 'Anyone with the link' (Viewer).";
