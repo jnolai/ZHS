@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070912" />
   <title>Semak Tiket — GRAND OPENING ZHS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-dark: #070912;
@@ -132,7 +135,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 16px 56px;
+      padding: 24px 16px 72px;
     }
 
     .app { width: 100%; max-width: 860px; }
@@ -437,24 +440,64 @@
     }
     .privacy-shield.active { display: flex; }
 
-    footer { margin-top: 24px; font-size: 0.8rem; color: var(--muted); text-align: center; }
+    /* ================= SMALL BOTTOM-RIGHT JA SIGNATURE ================= */
+    footer {
+      position: fixed;
+      right: 16px;
+      bottom: 10px;
+      z-index: 50;
+      pointer-events: none;
+    }
 
-    .footer-shimmer {
-      font-weight: 800;
-      letter-spacing: 0.8px;
+    .ja-signature {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 2px 6px;
+      opacity: 0.72;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .ja-signature:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    .ja-monogram {
+      font-family: "Great Vibes", "Cinzel", Georgia, cursive;
+      font-size: 1.25rem;
+      line-height: 0.95;
+      letter-spacing: 1px;
       background: linear-gradient(
-        90deg,
-        #94a3b8 0%,
-        #f6e27a 45%,
+        110deg,
+        #b8860b 0%,
+        #f6e27a 32%,
         #ffffff 50%,
-        #f6e27a 55%,
-        #94a3b8 100%
+        #f6e27a 68%,
+        #b8860b 100%
       );
-      background-size: 220% 100%;
+      background-size: 240% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: shimmerSweep 3.8s linear infinite;
+      animation: shimmerSweep 4s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(246, 226, 122, 0.25));
+      transform: rotate(-3deg);
+    }
+
+    .ja-flourish {
+      width: 34px;
+      height: 6px;
+      margin-top: -3px;
+      overflow: visible;
+    }
+
+    .ja-flourish path {
+      fill: none;
+      stroke: url(#jaGoldGrad);
+      stroke-width: 1.5;
+      stroke-linecap: round;
     }
 
     @media (max-width: 700px) {
@@ -479,7 +522,7 @@
       <h1>Semak Tiket — GRAND OPENING ZHS</h1>
       <p class="hint">Masukkan No. Kad Pengenalan atau Passport untuk menyemak tiket anda.</p>
       <div class="input-row">
-        <input id="icInput" type="text" placeholder="Contoh: 871107145714 atau 731231-71-5070" autocomplete="off" />
+        <input id="icInput" type="text" placeholder="Contoh: 990101-14-9999 atau A0000000" autocomplete="off" />
         <button id="btnSearch" type="button">Semak</button>
       </div>
       <div id="statusBox" class="status"></div>
@@ -534,11 +577,24 @@
       </article>
     </section>
 
-    <footer><span class="footer-shimmer">create by JnolAi • ZED HYPER STUDIO</span></footer>
+    <footer>
+      <div class="ja-signature" aria-label="JA Signature" title="JA">
+        <span class="ja-monogram">JA</span>
+        <svg class="ja-flourish" viewBox="0 0 80 12" aria-hidden="true">
+          <defs>
+            <linearGradient id="jaGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#b8860b" stop-opacity="0.2" />
+              <stop offset="50%" stop-color="#f6e27a" stop-opacity="1" />
+              <stop offset="100%" stop-color="#b8860b" stop-opacity="0.2" />
+            </linearGradient>
+          </defs>
+          <path d="M4,8 Q38,1 76,6" />
+        </svg>
+      </div>
+    </footer>
   </main>
 
   <script>
-    // Sambungan terus ke Google Sheet anda
     const SHEET_ID = "1SBNDl5w6MwwSfevwrO_gAG_gZ5bCb5-1Av-6MgXQhks";
     const SHEET_GID = "591191830";
     const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
@@ -605,7 +661,6 @@
       ticketStage.style.display = "block";
     }
 
-    // Baca terus baris dari Google Sheet (gviz JSONP/Text)
     async function fetchSheetRows() {
       const res = await fetch(GVIZ_URL);
       if (!res.ok) throw new Error("Gagal capai Google Sheet");
