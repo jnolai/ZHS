@@ -597,7 +597,7 @@
   <script>
     const SHEET_ID = "1SBNDl5w6MwwSfevwrO_gAG_gZ5bCb5-1Av-6MgXQhks";
     const SHEET_GID = "591191830";
-    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}`;
+    const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&gid=${SHEET_GID}`;
 
     const norm = v => String(v || "").replace(/[\s-]/g, "").toUpperCase().trim();
     const last4Only = rawIc => {
@@ -668,12 +668,23 @@
       const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
       const data = JSON.parse(jsonStr);
 
-      const cols = data.table.cols.map(c => String(c.label || "").trim().toUpperCase());
-      return (data.table.rows || []).map(r => {
+      let cols = data.table.cols.map(c => String(c.label || "").trim().toUpperCase());
+      let rowsData = data.table.rows || [];
+
+      const hasHeader = cols.some(c => c.includes("KAD PENGENALAN") || c.includes("NAMA"));
+      if (!hasHeader && rowsData.length > 0) {
+        cols = (rowsData[0].c || []).map(cell =>
+          cell && cell.v !== null ? String(cell.f || cell.v).trim().toUpperCase() : ""
+        );
+        rowsData = rowsData.slice(1);
+      }
+
+      return rowsData.map(r => {
         const obj = {};
         cols.forEach((colName, idx) => {
+          if (!colName) return;
           const cell = r.c && r.c[idx];
-          obj[colName] = cell && cell.v !== null ? (cell.f || String(cell.v)) : "";
+          obj[colName] = cell && cell.v !== null ? String(cell.f || cell.v).trim() : "";
         });
         return obj;
       });
