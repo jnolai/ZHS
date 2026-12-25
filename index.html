@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070912" />
+  <title>Semak Tiket — GRAND OPENING ZHS</title>
+  <style>
+    :root {
+      --bg-dark: #070912;
+      --bg-card: rgba(18, 22, 48, 0.78);
+      --border-glass: rgba(255, 255, 255, 0.18);
+      --gold-1: #f6e27a;
+      --gold-2: #d4af37;
+      --ok-bg: rgba(16, 185, 129, 0.18);
+      --ok-border: rgba(52, 211, 153, 0.65);
+      --err-bg: rgba(239, 68, 68, 0.18);
+      --err-border: rgba(248, 113, 113, 0.65);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+
+      --t-grad: linear-gradient(135deg, #f7e48b 0%, #dfb844 35%, #c79624 68%, #f0d56c 100%);
+      --t-ink: #14110b;
+      --t-border: rgba(255, 245, 190, 0.75);
+      --t-banner-bg: #14110b;
+      --t-banner-text: #f6e27a;
+      --t-muted: rgba(20, 17, 11, 0.74);
+      --t-line: rgba(20, 17, 11, 0.25);
+      --t-dash: rgba(20, 17, 11, 0.62);
+      --t-stub-bg: rgba(20, 17, 11, 0.08);
+      --t-badge-bg: #15803d;
+      --t-badge-text: #ffffff;
+      --shine-base: rgba(20, 17, 11, 0.16);
+      --shine-peak: rgba(255, 255, 255, 0.88);
+    }
+
+    .ticket-theme-gold {
+      --t-grad: linear-gradient(135deg, #f7e48b 0%, #dfb844 35%, #c79624 68%, #f0d56c 100%);
+      --t-ink: #14110b;
+      --t-border: rgba(255, 245, 190, 0.75);
+      --t-banner-bg: #14110b;
+      --t-banner-text: #f6e27a;
+      --t-muted: rgba(20, 17, 11, 0.74);
+      --t-line: rgba(20, 17, 11, 0.25);
+      --t-dash: rgba(20, 17, 11, 0.62);
+      --t-stub-bg: rgba(20, 17, 11, 0.08);
+      --shine-base: rgba(20, 17, 11, 0.16);
+      --shine-peak: rgba(255, 255, 255, 0.88);
+    }
+
+    .ticket-theme-blue {
+      --t-grad: linear-gradient(135deg, #38bdf8 0%, #2563eb 42%, #1d4ed8 72%, #60a5fa 100%);
+      --t-ink: #f8fafc;
+      --t-border: rgba(186, 230, 253, 0.75);
+      --t-banner-bg: #0b1120;
+      --t-banner-text: #7dd3fc;
+      --t-muted: rgba(248, 250, 252, 0.78);
+      --t-line: rgba(248, 250, 252, 0.28);
+      --t-dash: rgba(248, 250, 252, 0.55);
+      --t-stub-bg: rgba(15, 23, 42, 0.22);
+      --shine-base: rgba(255, 255, 255, 0.14);
+      --shine-peak: rgba(224, 242, 254, 0.92);
+    }
+
+    .ticket-theme-emerald {
+      --t-grad: linear-gradient(135deg, #34d399 0%, #059669 42%, #047857 74%, #6ee7b7 100%);
+      --t-ink: #f8fafc;
+      --t-border: rgba(167, 243, 208, 0.78);
+      --t-banner-bg: #052e16;
+      --t-banner-text: #6ee7b7;
+      --t-muted: rgba(248, 250, 252, 0.80);
+      --t-line: rgba(248, 250, 252, 0.28);
+      --t-dash: rgba(248, 250, 252, 0.55);
+      --t-stub-bg: rgba(6, 78, 59, 0.28);
+      --shine-base: rgba(255, 255, 255, 0.14);
+      --shine-peak: rgba(209, 250, 229, 0.92);
+    }
+
+    .ticket-theme-purple {
+      --t-grad: linear-gradient(135deg, #c084fc 0%, #7c3aed 45%, #5b21b6 76%, #a855f7 100%);
+      --t-ink: #f8fafc;
+      --t-border: rgba(233, 213, 255, 0.75);
+      --t-banner-bg: #1e1038;
+      --t-banner-text: #e9d5ff;
+      --t-muted: rgba(248, 250, 252, 0.78);
+      --t-line: rgba(248, 250, 252, 0.28);
+      --t-dash: rgba(248, 250, 252, 0.55);
+      --t-stub-bg: rgba(46, 16, 101, 0.28);
+      --shine-base: rgba(255, 255, 255, 0.14);
+      --shine-peak: rgba(243, 232, 255, 0.92);
+    }
+
+    .ticket-theme-ruby {
+      --t-grad: linear-gradient(135deg, #fb7185 0%, #e11d48 45%, #9f1239 76%, #f43f5e 100%);
+      --t-ink: #f8fafc;
+      --t-border: rgba(254, 205, 211, 0.75);
+      --t-banner-bg: #2a0a14;
+      --t-banner-text: #fecdd3;
+      --t-muted: rgba(248, 250, 252, 0.80);
+      --t-line: rgba(248, 250, 252, 0.28);
+      --t-dash: rgba(248, 250, 252, 0.55);
+      --t-stub-bg: rgba(76, 5, 25, 0.26);
+      --shine-base: rgba(255, 255, 255, 0.14);
+      --shine-peak: rgba(255, 228, 230, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(212, 175, 55, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(56, 189, 248, 0.14), transparent 50%),
+        var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 56px;
+    }
+
+    .app { width: 100%; max-width: 860px; }
+
+    .search-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--gold-1);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 900; }
+    .hint { margin: 0 0 14px; font-size: 0.88rem; color: var(--muted); }
+    .input-row { display: flex; gap: 8px; max-width: 560px; margin: 0 auto; }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border-glass);
+      background: rgba(9, 12, 28, 0.85);
+      color: #fff;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold-1);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+
+    button {
+      padding: 12px 20px;
+      border-radius: 13px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #141006;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      white-space: nowrap;
+    }
+
+    .status {
+      margin: 12px auto 0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
+      max-width: 320px;
+    }
+    .status.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); }
+    .status.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); }
+
+    .ticket-stage {
+      display: none;
+      position: relative;
+      perspective: 1200px;
+      transition: filter 0.12s ease, opacity 0.12s ease;
+    }
+
+    .ticket-stage.blurred {
+      filter: blur(24px) saturate(0.4);
+      opacity: 0.35;
+    }
+
+    .ticket-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 195px;
+      background: var(--t-grad);
+      background-size: 180% 180%;
+      color: var(--t-ink);
+      border-radius: 14px;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      border: 2px solid var(--t-border);
+      transform-style: preserve-3d;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.16s ease-out, background 0.3s ease;
+      animation: passFloat 5.5s ease-in-out infinite, gradShift 8s ease infinite;
+    }
+
+    @keyframes passFloat {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -6px; }
+    }
+
+    @keyframes gradShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .foil-sweep {
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        115deg,
+        transparent 38%,
+        rgba(255, 255, 255, 0.08) 45%,
+        rgba(255, 255, 255, 0.34) 50%,
+        rgba(255, 255, 255, 0.08) 55%,
+        transparent 62%
+      );
+      transform: translateX(-65%) rotate(12deg);
+      animation: foilMove 4.2s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    @keyframes foilMove {
+      0% { transform: translateX(-65%) rotate(12deg); }
+      55%, 100% { transform: translateX(65%) rotate(12deg); }
+    }
+
+    .ticket-card::before,
+    .ticket-card::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 56px;
+      background: var(--bg-dark);
+      z-index: 4;
+    }
+    .ticket-card::before { left: -17px; border-radius: 0 32px 32px 0; }
+    .ticket-card::after { right: -17px; border-radius: 32px 0 0 32px; }
+
+    .ticket-main {
+      position: relative;
+      padding: 24px 28px 22px 32px;
+      border-right: 3px dashed var(--t-dash);
+      overflow: hidden;
+    }
+
+    .ticket-watermark {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.5rem, 4.4vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: 5px;
+      transform: rotate(-8deg) scale(1.12);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 1;
+      background: linear-gradient(
+        115deg,
+        var(--shine-base) 0%,
+        var(--shine-base) 38%,
+        var(--shine-peak) 50%,
+        var(--shine-base) 62%,
+        var(--shine-base) 100%
+      );
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerSweep 3.2s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.25));
+    }
+
+    @keyframes shimmerSweep {
+      0% { background-position: 180% 0; }
+      100% { background-position: -80% 0; }
+    }
+
+    .ticket-main-inner { position: relative; z-index: 2; }
+
+    .banner-title {
+      display: inline-block;
+      background: var(--t-banner-bg);
+      color: var(--t-banner-text);
+      font-weight: 900;
+      letter-spacing: 2px;
+      font-size: 0.95rem;
+      padding: 6px 14px;
+      text-transform: uppercase;
+    }
+
+    .kicker {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--t-banner-text);
+      text-transform: uppercase;
+    }
+
+    .ticket-head-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ticket-no { font-size: 2.2rem; font-weight: 900; letter-spacing: 1px; line-height: 1; }
+
+    .badge-sah {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--t-badge-bg);
+      color: var(--t-badge-text);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 6px;
+      letter-spacing: 0.8px;
+    }
+
+    .stars { font-size: 0.9rem; letter-spacing: 5px; margin: 8px 0 14px; color: var(--t-ink); }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 16px;
+      border-top: 1.5px solid var(--t-line);
+      border-bottom: 1.5px solid var(--t-line);
+      padding: 12px 0;
+    }
+
+    .info-label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--t-muted); }
+    .info-val { font-size: 0.98rem; font-weight: 900; color: var(--t-ink); margin-top: 2px; word-break: break-word; }
+
+    .ticket-footer-line {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--t-muted);
+      text-transform: uppercase;
+    }
+
+    .ticket-stub {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px 16px;
+      background: var(--t-stub-bg);
+    }
+
+    .stub-box {
+      background: var(--t-banner-bg);
+      color: var(--t-banner-text);
+      padding: 14px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stub-vertical {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .stub-sub { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; text-align: center; color: var(--t-ink); }
+
+    .privacy-shield {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 18, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: var(--gold-1);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .privacy-shield.active { display: flex; }
+
+    footer { margin-top: 24px; font-size: 0.8rem; color: var(--muted); text-align: center; }
+
+    .footer-shimmer {
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      background: linear-gradient(
+        90deg,
+        #94a3b8 0%,
+        #f6e27a 45%,
+        #ffffff 50%,
+        #f6e27a 55%,
+        #94a3b8 100%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerSweep 3.8s linear infinite;
+    }
+
+    @media (max-width: 700px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .ticket-card { grid-template-columns: 1fr; }
+      .ticket-main { border-right: 0; border-bottom: 3px dashed var(--t-dash); padding: 22px 20px; }
+      .ticket-stub { flex-direction: row; padding: 14px 20px; }
+      .stub-vertical { writing-mode: horizontal-tb; transform: none; font-size: 1.05rem; letter-spacing: 2px; }
+    }
+
+    @media print { html, body { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="privacyShield" class="privacy-shield">
+    Tiket dikaburkan demi keselamatan — tangkap layar &amp; cetak disekat.
+  </div>
+
+  <main class="app">
+    <section class="search-panel">
+      <div class="brand-tag">Zed Hyper Studio</div>
+      <h1>Semak Tiket — GRAND OPENING ZHS</h1>
+      <p class="hint">Masukkan No. Kad Pengenalan atau Passport untuk menyemak tiket anda.</p>
+      <div class="input-row">
+        <input id="icInput" type="text" placeholder="Contoh: 871107145714 atau 731231-71-5070" autocomplete="off" />
+        <button id="btnSearch" type="button">Semak</button>
+      </div>
+      <div id="statusBox" class="status"></div>
+    </section>
+
+    <section id="ticketStage" class="ticket-stage">
+      <article id="ticketCard" class="ticket-card ticket-theme-ruby">
+        <div class="foil-sweep" aria-hidden="true"></div>
+
+        <div class="ticket-main">
+          <div class="ticket-watermark" aria-hidden="true">ZED HYPER STUDIO</div>
+          <div class="ticket-main-inner">
+            <div class="banner-title">GRAND OPENING ZHS</div>
+            <div class="kicker">PAS MASUK RASMI</div>
+
+            <div class="ticket-head-row">
+              <div id="tNo" class="ticket-no">ZHS-5714</div>
+              <div class="badge-sah">● TIKET SAH</div>
+            </div>
+
+            <div class="stars">★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★</div>
+
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">Nama Peserta</div>
+                <div id="tName" class="info-val">HAMIZAH BINTI MOHD YUSOF</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">No. KP (4 Angka Akhir)</div>
+                <div id="tIcMask" class="info-val">••••5714</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Instruktor / Sesi</div>
+                <div id="tSession" class="info-val">ZIN MELL ZIN AZY ZIN POSH (8PM - 9.30PM)</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Tiket &amp; Pakej</div>
+                <div id="tPkg" class="info-val">RM 25 until 21/12/2026</div>
+              </div>
+            </div>
+
+            <div class="ticket-footer-line">ZED HYPER STUDIO SDN. BHD • PAS MASUK RASMI</div>
+          </div>
+        </div>
+
+        <aside class="ticket-stub">
+          <div class="stub-box">
+            <div class="stub-vertical">ZED HYPER STUDIO</div>
+          </div>
+          <div id="stubNo" class="stub-sub">ZHS-5714 • PAS MASUK</div>
+        </aside>
+      </article>
+    </section>
+
+    <footer><span class="footer-shimmer">create by JnolAi • ZED HYPER STUDIO</span></footer>
+  </main>
+
+  <script>
+    const API_URL = "";
+
+    const SAMPLE_DATA = [
+      { "NAMA": "Kasumaiha binti Mahajir", "KAD PENGENALAN": "731231-71-5070", "INSTRUKTOR": "ZIN IJAN & ZIN EAN (10.30AM - 11.30AM)", "TIKET & PAKEJ": "RM 25 until 21/12/2026" },
+      { "NAMA": "Joeey", "KAD PENGENALAN": "A3055368", "INSTRUKTOR": "MASTERCLASS FITHOP CHRISTINA (4PM - 5.30PM)", "TIKET & PAKEJ": "RM 25 until 21/12/2026" },
+      { "NAMA": "Hamizah binti Mohd Yusof", "KAD PENGENALAN": "871107145714", "INSTRUKTOR": "ZIN MELL ZIN AZY ZIN POSH (8PM - 9.30PM)", "TIKET & PAKEJ": "RM 25 until 21/12/2026" },
+      { "NAMA": "Camelia", "KAD PENGENALAN": "891123125498", "INSTRUKTOR": "ZIN MELL ZIN AZY ZIN POSH (8PM - 9.30PM)", "TIKET & PAKEJ": "RM 25 until 21/12/2026" },
+      { "NAMA": "Watie", "KAD PENGENALAN": "840417145988", "INSTRUKTOR": "ZIN IZ & ZIN NAT (6PM - 7.30PM)", "TIKET & PAKEJ": "Rm25" }
+    ];
+
+    const norm = v => String(v || "").replace(/[\s-]/g, "").toUpperCase().trim();
+    const last4Only = rawIc => {
+      const cleaned = norm(rawIc);
+      return cleaned ? cleaned.slice(-4) : "0000";
+    };
+
+    function getSessionTheme(sessionText) {
+      const s = String(sessionText || "").toUpperCase();
+      if (s.includes("IJAN") || s.includes("EAN")) return "ticket-theme-gold";
+      if (s.includes("ARNI") || s.includes("AIN")) return "ticket-theme-blue";
+      if (s.includes("CHRISTINA") || s.includes("FITHOP")) return "ticket-theme-emerald";
+      if (s.includes("IZ") && s.includes("NAT")) return "ticket-theme-purple";
+      if (s.includes("MELL") || s.includes("AZY") || s.includes("POSH")) return "ticket-theme-ruby";
+      return "ticket-theme-gold";
+    }
+
+    const shield = document.getElementById("privacyShield");
+    const ticketStage = document.getElementById("ticketStage");
+    const ticketCard = document.getElementById("ticketCard");
+
+    function lockView(locked) {
+      shield.classList.toggle("active", locked);
+      ticketStage.classList.toggle("blurred", locked);
+    }
+
+    function setTilt(clientX, clientY) {
+      const rect = ticketCard.getBoundingClientRect();
+      const px = (clientX - rect.left) / rect.width - 0.5;
+      const py = (clientY - rect.top) / rect.height - 0.5;
+      ticketCard.style.setProperty("--ry", (px * 12).toFixed(2) + "deg");
+      ticketCard.style.setProperty("--rx", (-py * 10).toFixed(2) + "deg");
+    }
+
+    ticketCard.addEventListener("pointermove", e => setTilt(e.clientX, e.clientY));
+    ticketCard.addEventListener("pointerleave", () => {
+      ticketCard.style.setProperty("--rx", "0deg");
+      ticketCard.style.setProperty("--ry", "0deg");
+    });
+
+    window.addEventListener("deviceorientation", e => {
+      if (e.gamma == null || e.beta == null) return;
+      const ry = Math.max(-10, Math.min(10, e.gamma * 0.25));
+      const rx = Math.max(-8, Math.min(8, (e.beta - 45) * 0.15));
+      ticketCard.style.setProperty("--rx", rx.toFixed(2) + "deg");
+      ticketCard.style.setProperty("--ry", ry.toFixed(2) + "deg");
+    });
+
+    function renderTicket(t) {
+      const last4 = last4Only(t["KAD PENGENALAN"]);
+      const ticketCode = "ZHS-" + last4;
+
+      ticketCard.className = "ticket-card " + getSessionTheme(t["INSTRUKTOR"]);
+      document.getElementById("tNo").textContent = ticketCode;
+      document.getElementById("stubNo").textContent = ticketCode + " • PAS MASUK";
+      document.getElementById("tName").textContent = String(t["NAMA"] || "-").toUpperCase();
+      document.getElementById("tIcMask").textContent = "••••" + last4;
+      document.getElementById("tPkg").textContent = t["TIKET & PAKEJ"] || "-";
+      document.getElementById("tSession").textContent = t["INSTRUKTOR"] || "-";
+      lockView(false);
+      ticketStage.style.display = "block";
+    }
+
+    async function handleSearch() {
+      const raw = document.getElementById("icInput").value.trim();
+      const statusBox = document.getElementById("statusBox");
+      ticketStage.style.display = "none";
+
+      if (!raw) {
+        statusBox.className = "status err";
+        statusBox.textContent = "Sila masukkan nombor Kad Pengenalan atau Passport.";
+        return;
+      }
+
+      statusBox.className = "status ok";
+      statusBox.textContent = "Menyemak tiket...";
+
+      try {
+        let ticket = null;
+        if (API_URL) {
+          const res = await fetch(`${API_URL}?ic=${encodeURIComponent(raw)}`);
+          const json = await res.json();
+          if (json.found) ticket = json.ticket;
+        } else {
+          const q = norm(raw);
+          ticket = SAMPLE_DATA.find(row => norm(row["KAD PENGENALAN"]) === q) || null;
+        }
+
+        if (!ticket) {
+          statusBox.className = "status err";
+          statusBox.textContent = "Rekod tidak ditemui.";
+          return;
+        }
+
+        statusBox.className = "status ok";
+        statusBox.textContent = "✓ Tiket sah ditemui.";
+        renderTicket(ticket);
+      } catch (e) {
+        statusBox.className = "status err";
+        statusBox.textContent = "Ralat menyambung ke sumber data.";
+      }
+    }
+
+    // PWA inline manifest (untuk sokongan standalone apabila dibungkus/diuji)
+    const pwaManifest = {
+      name: "Semak Tiket ZHS",
+      short_name: "Semak ZHS",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#070912",
+      theme_color: "#070912"
+    };
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = URL.createObjectURL(
+      new Blob([JSON.stringify(pwaManifest)], { type: "application/manifest+json" })
+    );
+    document.head.appendChild(manifestLink);
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("copy", e => e.preventDefault());
+    document.addEventListener("cut", e => e.preventDefault());
+
+    document.addEventListener("visibilitychange", () => lockView(document.hidden));
+    window.addEventListener("blur", () => lockView(true));
+    window.addEventListener("focus", () => lockView(false));
+    window.addEventListener("pagehide", () => lockView(true));
+    window.addEventListener("beforeprint", () => lockView(true));
+    window.addEventListener("afterprint", () => lockView(false));
+
+    document.addEventListener("keydown", e => {
+      const key = (e.key || "").toLowerCase();
+      if (
+        key === "printscreen" ||
+        ((e.ctrlKey || e.metaKey) && (key === "p" || key === "s" || key === "u")) ||
+        (e.metaKey && e.shiftKey && (key === "s" || key === "3" || key === "4" || key === "5"))
+      ) {
+        e.preventDefault();
+        lockView(true);
+        setTimeout(() => lockView(false), 3000);
+      }
+    });
+
+    document.getElementById("btnSearch").addEventListener("click", handleSearch);
+    document.getElementById("icInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") handleSearch();
+    });
+  </script>
+</body>
+</html>
