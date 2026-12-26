@@ -612,16 +612,31 @@
       return digits;
     };
 
-    const last4Only = rawId => {
-      const cleaned = norm(rawId);
-      return cleaned ? cleaned.slice(-4) : "0000";
-    };
+    const getPhoneField = row =>
+      row["NO.TELEFON"] || row["NO. TELEFON"] || row["TELEFON"] || row["NO_TEL"] || "";
+
+    const isPlaceholderId = cleaned =>
+      !cleaned || ["-", "IC", "TIADA", "NA", "N/A", "NONE", "NULL"].includes(cleaned);
+
+    // 4 angka terakhir rujuk KAD PENGENALAN/Passport; jika tiada/tidak terpapar, ganti dengan 4 digit No. Telefon
+    function getTicketLast4(t) {
+      const cleanedId = norm(t["KAD PENGENALAN"]);
+      if (!isPlaceholderId(cleanedId) && cleanedId.length >= 4) {
+        return cleanedId.slice(-4);
+      }
+
+      const phoneDigits = String(getPhoneField(t) || "").replace(/\D/g, "");
+      if (phoneDigits.length >= 4) {
+        return phoneDigits.slice(-4);
+      }
+
+      return "0000";
+    }
 
     // Tukar warna tiket mengikut masa sesi: Kuning, Biru, Hijau, Merah, Maroon
     function getSessionTheme(sessionText) {
       const s = String(sessionText || "").toUpperCase();
 
-      // 1. Kesan masa dalam format 12-jam (cth: 9.00 AM, 10:30AM, 2:00 PM, 8:00PM)
       const timeMatch = s.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(AM|PM|PG|PTG|MLM)\b/);
       if (timeMatch) {
         let hour = parseInt(timeMatch[1], 10);
@@ -629,21 +644,19 @@
         if ((meridiem === "PM" || meridiem === "PTG" || meridiem === "MLM") && hour < 12) hour += 12;
         if ((meridiem === "AM" || meridiem === "PG") && hour === 12) hour = 0;
 
-        if (hour < 11) return "ticket-theme-yellow";  // Pagi (sebelum 11:00 AM)
-        if (hour < 14) return "ticket-theme-blue";    // Tengah hari (11:00 AM – 1:59 PM)
-        if (hour < 16) return "ticket-theme-green";   // Petang awal (2:00 PM – 3:59 PM)
-        if (hour < 18) return "ticket-theme-red";     // Petang lewat (4:00 PM – 5:59 PM)
-        return "ticket-theme-maroon";                 // Malam (6:00 PM ke atas)
+        if (hour < 11) return "ticket-theme-yellow";
+        if (hour < 14) return "ticket-theme-blue";
+        if (hour < 16) return "ticket-theme-green";
+        if (hour < 18) return "ticket-theme-red";
+        return "ticket-theme-maroon";
       }
 
-      // 2. Kesan mengikut label sesi (SESI 1–5) atau kata kunci masa
       if (s.includes("SESI 1") || s.includes("PAGI")) return "ticket-theme-yellow";
       if (s.includes("SESI 2") || s.includes("TENGAH")) return "ticket-theme-blue";
       if (s.includes("SESI 3")) return "ticket-theme-green";
       if (s.includes("SESI 4") || s.includes("PETANG")) return "ticket-theme-red";
       if (s.includes("SESI 5") || s.includes("MALAM")) return "ticket-theme-maroon";
 
-      // 3. Sandaran mengikut nama instruktor sedia ada (jika tiada masa dalam teks)
       if (s.includes("IJAN") || s.includes("EAN")) return "ticket-theme-yellow";
       if (s.includes("ARNI") || s.includes("AIN")) return "ticket-theme-blue";
       if (s.includes("CHRISTINA") || s.includes("FITHOP")) return "ticket-theme-green";
@@ -685,8 +698,7 @@
     });
 
     function renderTicket(t) {
-      // Sentiasa rujuk KAD PENGENALAN untuk 4 angka terakhir nombor tiket ZHS-XXXX
-      const last4 = last4Only(t["KAD PENGENALAN"]);
+      const last4 = getTicketLast4(t);
       const ticketCode = "ZHS-" + last4;
       const sessionSource = [t["MASA"], t["SESI"], t["INSTRUKTOR"]].filter(Boolean).join(" ");
 
@@ -747,17 +759,15 @@
         const qId = norm(raw);
         const qPhone = normPhone(raw);
 
-        // 1. Carian utama: No. KP / Passport
         let matchedByPhone = false;
         let ticket = rows.find(row => {
           const cellId = norm(row["KAD PENGENALAN"]);
-          return cellId && cellId !== "-" && cellId !== "IC" && cellId === qId;
+          return !isPlaceholderId(cellId) && cellId === qId;
         }) || null;
 
-        // 2. Fallback: jika tiada padanan IC/Passport, semak No. Telefon
         if (!ticket && qPhone.length >= 7) {
           ticket = rows.find(row => {
-            const cellPhone = normPhone(row["NO.TELEFON"]);
+            const cellPhone = normPhone(getPhoneField(row));
             return cellPhone && cellPhone === qPhone;
           }) || null;
           if (ticket) matchedByPhone = true;
