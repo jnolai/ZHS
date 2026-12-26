@@ -35,6 +35,9 @@
       --t-badge-text: #ffffff;
       --shine-base: rgba(20, 17, 11, 0.16);
       --shine-peak: rgba(255, 255, 255, 0.88);
+      --blink-bg: #14110b;
+      --blink-fg: #fde047;
+      --blink-glow: rgba(254, 240, 138, 0.95);
     }
 
     /* 1. KUNING */
@@ -50,6 +53,9 @@
       --t-stub-bg: rgba(20, 17, 11, 0.08);
       --shine-base: rgba(20, 17, 11, 0.16);
       --shine-peak: rgba(255, 255, 255, 0.9);
+      --blink-bg: #14110b;
+      --blink-fg: #fef08a;
+      --blink-glow: rgba(255, 255, 255, 0.95);
     }
 
     /* 2. BIRU */
@@ -65,6 +71,9 @@
       --t-stub-bg: rgba(15, 23, 42, 0.24);
       --shine-base: rgba(255, 255, 255, 0.14);
       --shine-peak: rgba(224, 242, 254, 0.92);
+      --blink-bg: #091326;
+      --blink-fg: #7dd3fc;
+      --blink-glow: rgba(125, 211, 252, 0.95);
     }
 
     /* 3. HIJAU */
@@ -80,6 +89,9 @@
       --t-stub-bg: rgba(5, 46, 22, 0.28);
       --shine-base: rgba(255, 255, 255, 0.14);
       --shine-peak: rgba(220, 252, 231, 0.92);
+      --blink-bg: #052e16;
+      --blink-fg: #86efac;
+      --blink-glow: rgba(134, 239, 172, 0.95);
     }
 
     /* 4. MERAH */
@@ -95,6 +107,9 @@
       --t-stub-bg: rgba(69, 10, 10, 0.28);
       --shine-base: rgba(255, 255, 255, 0.14);
       --shine-peak: rgba(254, 226, 226, 0.92);
+      --blink-bg: #260505;
+      --blink-fg: #fde047;
+      --blink-glow: rgba(253, 224, 71, 0.98);
     }
 
     /* 5. MAROON */
@@ -110,6 +125,9 @@
       --t-stub-bg: rgba(35, 2, 11, 0.36);
       --shine-base: rgba(255, 255, 255, 0.14);
       --shine-peak: rgba(255, 228, 230, 0.90);
+      --blink-bg: #23020b;
+      --blink-fg: #fde047;
+      --blink-glow: rgba(253, 224, 71, 0.95);
     }
 
     * {
@@ -383,7 +401,43 @@
     }
 
     .info-label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--t-muted); }
-    .info-val { font-size: 1.05rem; font-weight: 900; color: var(--t-ink); margin-top: 2px; word-break: break-word; }
+    .info-val { font-size: 1.05rem; font-weight: 900; color: var(--t-ink); margin-top: 2px; word-break: break-word; line-height: 1.45; }
+
+    /* ================= BLINK BAHAGIAN MASA SESI ================= */
+    .time-blink {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--blink-bg);
+      color: var(--blink-fg);
+      border: 1px solid var(--blink-glow);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      vertical-align: middle;
+      animation: timeBlink 1.15s ease-in-out infinite;
+    }
+
+    .time-blink::before {
+      content: "●";
+      font-size: 0.65rem;
+      line-height: 1;
+    }
+
+    @keyframes timeBlink {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 var(--blink-glow), 0 0 10px var(--blink-glow);
+      }
+      50% {
+        opacity: 0.35;
+        transform: scale(0.97);
+        box-shadow: 0 0 0 6px rgba(255, 255, 255, 0), 0 0 2px transparent;
+      }
+    }
 
     .ticket-footer-line {
       margin-top: 10px;
@@ -595,6 +649,13 @@
     const SHEET_GID = "591191830";
     const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&gid=${SHEET_GID}`;
 
+    const escapeHtml = str =>
+      String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
     // Normalisasi IC & Passport: buang label PASSPORT/NO./IC serta simbol
     const norm = v =>
       String(v || "")
@@ -631,6 +692,27 @@
       }
 
       return "0000";
+    }
+
+    // Highlight & blink bahagian masa dalam teks sesi (cth: "( 4PM - 5.30PM )" atau "9:00 AM - 11:00 AM")
+    function formatSessionWithBlink(sessionText) {
+      const raw = String(sessionText || "-").trim();
+      if (!raw || raw === "-") return "-";
+
+      const escaped = escapeHtml(raw);
+      const timeRangePattern =
+        /(\(\s*\d{1,2}(?:[:.]\d{2})?\s*(?:AM|PM|PG|PTG|MLM)?\s*(?:[-–—to]+|\s+)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:AM|PM|PG|PTG|MLM)\s*\)|\b\d{1,2}(?:[:.]\d{2})?\s*(?:AM|PM)\s*[-–—]\s*\d{1,2}(?:[:.]\d{2})?\s*(?:AM|PM)\b)/i;
+
+      if (timeRangePattern.test(escaped)) {
+        return escaped.replace(timeRangePattern, match => `<span class="time-blink">${match.trim()}</span>`);
+      }
+
+      const singleTimePattern = /(\(\s*[^)]*\d[^)]*\)|\b\d{1,2}(?:[:.]\d{2})?\s*(?:AM|PM|PG|PTG|MLM)\b)/i;
+      if (singleTimePattern.test(escaped)) {
+        return escaped.replace(singleTimePattern, match => `<span class="time-blink">${match.trim()}</span>`);
+      }
+
+      return escaped;
     }
 
     // Tukar warna tiket mengikut masa sesi: Kuning, Biru, Hijau, Merah, Maroon
@@ -700,13 +782,14 @@
     function renderTicket(t) {
       const last4 = getTicketLast4(t);
       const ticketCode = "ZHS-" + last4;
-      const sessionSource = [t["MASA"], t["SESI"], t["INSTRUKTOR"]].filter(Boolean).join(" ");
+      const sessionText = t["INSTRUKTOR"] || "-";
+      const sessionSource = [t["MASA"], t["SESI"], sessionText].filter(Boolean).join(" ");
 
       ticketCard.className = "ticket-card " + getSessionTheme(sessionSource);
       document.getElementById("tNo").textContent = ticketCode;
       document.getElementById("stubNo").textContent = ticketCode + " • PAS MASUK";
       document.getElementById("tName").textContent = String(t["NAMA"] || "-").toUpperCase();
-      document.getElementById("tSession").textContent = t["INSTRUKTOR"] || "-";
+      document.getElementById("tSession").innerHTML = formatSessionWithBlink(sessionText);
       lockView(false);
       ticketStage.style.display = "block";
     }
