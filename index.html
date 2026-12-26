@@ -210,6 +210,13 @@
     .status.ok { display: block; background: var(--ok-bg); border: 1px solid var(--ok-border); }
     .status.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); }
 
+    .sync-info {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: rgba(203, 213, 225, 0.72);
+      letter-spacing: 0.3px;
+    }
+
     .ticket-stage {
       display: none;
       position: relative;
@@ -530,6 +537,7 @@
         <button id="btnSearch" type="button">Semak</button>
       </div>
       <div id="statusBox" class="status"></div>
+      <div id="syncInfo" class="sync-info">Auto-sync setiap 3 minit • Menyelaraskan data...</div>
     </section>
 
     <section id="ticketStage" class="ticket-stage">
@@ -594,6 +602,15 @@
     const SHEET_ID = "1SBNDl5w6MwwSfevwrO_gAG_gZ5bCb5-1Av-6MgXQhks";
     const SHEET_GID = "591191830";
     const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&gid=${SHEET_GID}`;
+    const AUTO_SYNC_MS = 3 * 60 * 1000; // 3 minit
+    const RESUME_SYNC_COOLDOWN_MS = 15 * 1000; // Elak sync berganda bila tukar tab pantas
+
+    let cachedRows = [];
+    let lastSearchQuery = "";
+    let isSyncing = false;
+    let lastSyncAt = 0;
+
+    const syncInfo = document.getElementById("syncInfo");
 
     // Normalisasi IC & Passport: buang label PASSPORT/NO./IC serta simbol
     const norm = v =>
@@ -711,8 +728,17 @@
       ticketStage.style.display = "block";
     }
 
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString("ms-MY", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+    }
+
     async function fetchSheetRows() {
-      const res = await fetch(GVIZ_URL);
+      const res = await fetch(`${GVIZ_URL}&_t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) throw new Error("Gagal capai Google Sheet");
       const text = await res.text();
       const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
@@ -740,50 +766,89 @@
       });
     }
 
+    function applySearch(raw, isSilentRefresh = false) {
+      const statusBox = document.getElementById("statusBox");
+      const qId = norm(raw);
+      const qPhone = normPhone(raw);
+
+      let matchedByPhone = false;
+      let ticket = cachedRows.find(row => {
+        const cellId = norm(row["KAD PENGENALAN"]);
+        return !isPlaceholderId(cellId) && cellId === qId;
+      }) || null;
+
+      if (!ticket && qPhone.length >= 7) {
+        ticket = cachedRows.find(row => {
+          const cellPhone = normPhone(getPhoneField(row));
+          return cellPhone && cellPhone === qPhone;
+        }) || null;
+        if (ticket) matchedByPhone = true;
+      }
+
+      if (!ticket) {
+        ticketStage.style.display = "none";
+        if (!isSilentRefresh) {
+          statusBox.className = "status err";
+          statusBox.textContent = "Rekod tidak ditemui (IC, Passport & No. Telefon tiada padanan).";
+        }
+        return;
+      }
+
+      statusBox.className = "status ok";
+      statusBox.textContent = matchedByPhone
+        ? "✓ Tiket sah ditemui (padanan No. Telefon)."
+        : "✓ Tiket sah ditemui.";
+      renderTicket(ticket);
+    }
+
+    async function syncSheetData(isAuto = false, { force = false } = {}) {
+      if (isSyncing) return;
+      if (!force && isAuto && Date.now() - lastSyncAt < RESUME_SYNC_COOLDOWN_MS) return;
+
+      isSyncing = true;
+      if (!isAuto && cachedRows.length === 0) {
+        syncInfo.textContent = "Auto-sync setiap 3 minit • Menyelaraskan data...";
+      }
+
+      try {
+        cachedRows = await fetchSheetRows();
+        lastSyncAt = Date.now();
+        syncInfo.textContent = `Auto-sync setiap 3 minit • Kemas kini terakhir: ${formatTimeNow()}`;
+
+        if (isAuto && lastSearchQuery && ticketStage.style.display === "block") {
+          applySearch(lastSearchQuery, true);
+        }
+      } catch (e) {
+        if (isAuto) {
+          syncInfo.textContent = `Auto-sync setiap 3 minit • Gagal segerak (${formatTimeNow()})`;
+        }
+        throw e;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
     async function handleSearch() {
       const raw = document.getElementById("icInput").value.trim();
       const statusBox = document.getElementById("statusBox");
       ticketStage.style.display = "none";
 
       if (!raw) {
+        lastSearchQuery = "";
         statusBox.className = "status err";
         statusBox.textContent = "Sila masukkan No. Kad Pengenalan, Passport atau No. Telefon.";
         return;
       }
 
+      lastSearchQuery = raw;
       statusBox.className = "status ok";
       statusBox.textContent = "Menyemak tiket...";
 
       try {
-        const rows = await fetchSheetRows();
-        const qId = norm(raw);
-        const qPhone = normPhone(raw);
-
-        let matchedByPhone = false;
-        let ticket = rows.find(row => {
-          const cellId = norm(row["KAD PENGENALAN"]);
-          return !isPlaceholderId(cellId) && cellId === qId;
-        }) || null;
-
-        if (!ticket && qPhone.length >= 7) {
-          ticket = rows.find(row => {
-            const cellPhone = normPhone(getPhoneField(row));
-            return cellPhone && cellPhone === qPhone;
-          }) || null;
-          if (ticket) matchedByPhone = true;
+        if (cachedRows.length === 0) {
+          await syncSheetData(false, { force: true });
         }
-
-        if (!ticket) {
-          statusBox.className = "status err";
-          statusBox.textContent = "Rekod tidak ditemui (IC, Passport & No. Telefon tiada padanan).";
-          return;
-        }
-
-        statusBox.className = "status ok";
-        statusBox.textContent = matchedByPhone
-          ? "✓ Tiket sah ditemui (padanan No. Telefon)."
-          : "✓ Tiket sah ditemui.";
-        renderTicket(ticket);
+        applySearch(raw, false);
       } catch (e) {
         statusBox.className = "status err";
         statusBox.textContent = "Gagal membaca Sheet. Pastikan akses Sheet ditetapkan kepada 'Anyone with the link' (Viewer).";
@@ -794,7 +859,22 @@
     document.addEventListener("copy", e => e.preventDefault());
     document.addEventListener("cut", e => e.preventDefault());
 
-    document.addEventListener("visibilitychange", () => lockView(document.hidden));
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        lockView(true);
+      } else {
+        lockView(false);
+        syncSheetData(true).catch(() => {});
+      }
+    });
+
+    window.addEventListener("pageshow", e => {
+      if (e.persisted) {
+        lockView(false);
+        syncSheetData(true, { force: true }).catch(() => {});
+      }
+    });
+
     window.addEventListener("blur", () => lockView(true));
     window.addEventListener("focus", () => lockView(false));
     window.addEventListener("pagehide", () => lockView(true));
@@ -818,6 +898,14 @@
     document.getElementById("icInput").addEventListener("keydown", e => {
       if (e.key === "Enter") handleSearch();
     });
+
+    // Mulakan sync pertama dan jadualkan auto-sync setiap 3 minit
+    syncSheetData(true, { force: true }).catch(() => {});
+    setInterval(() => {
+      if (!document.hidden) {
+        syncSheetData(true).catch(() => {});
+      }
+    }, AUTO_SYNC_MS);
   </script>
 </body>
 </html>
