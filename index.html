@@ -375,15 +375,15 @@
 
     .info-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px 16px;
+      grid-template-columns: 1fr;
+      gap: 12px;
       border-top: 1.5px solid var(--t-line);
       border-bottom: 1.5px solid var(--t-line);
-      padding: 12px 0;
+      padding: 14px 0;
     }
 
     .info-label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--t-muted); }
-    .info-val { font-size: 0.98rem; font-weight: 900; color: var(--t-ink); margin-top: 2px; word-break: break-word; }
+    .info-val { font-size: 1.05rem; font-weight: 900; color: var(--t-ink); margin-top: 2px; word-break: break-word; }
 
     .ticket-footer-line {
       margin-top: 10px;
@@ -506,7 +506,6 @@
     }
 
     @media (max-width: 700px) {
-      .info-grid { grid-template-columns: 1fr; }
       .ticket-card { grid-template-columns: 1fr; }
       .ticket-main { border-right: 0; border-bottom: 3px dashed var(--t-dash); padding: 22px 20px; }
       .ticket-stub { flex-direction: row; padding: 14px 20px; }
@@ -556,16 +555,8 @@
                 <div id="tName" class="info-val">-</div>
               </div>
               <div class="info-item">
-                <div id="tIcLabel" class="info-label">No. KP / Passport (4 Akhir)</div>
-                <div id="tIcMask" class="info-val">-</div>
-              </div>
-              <div class="info-item">
                 <div class="info-label">Instruktor / Sesi</div>
                 <div id="tSession" class="info-val">-</div>
-              </div>
-              <div class="info-item">
-                <div class="info-label">Tiket &amp; Pakej</div>
-                <div id="tPkg" class="info-val">-</div>
               </div>
             </div>
 
@@ -693,9 +684,9 @@
       ticketCard.style.setProperty("--ry", ry.toFixed(2) + "deg");
     });
 
-    function renderTicket(t, matchedByPhone = false) {
-      const sourceId = matchedByPhone ? (t["NO.TELEFON"] || t["KAD PENGENALAN"]) : t["KAD PENGENALAN"];
-      const last4 = last4Only(sourceId);
+    function renderTicket(t) {
+      // Sentiasa rujuk KAD PENGENALAN untuk 4 angka terakhir nombor tiket ZHS-XXXX
+      const last4 = last4Only(t["KAD PENGENALAN"]);
       const ticketCode = "ZHS-" + last4;
       const sessionSource = [t["MASA"], t["SESI"], t["INSTRUKTOR"]].filter(Boolean).join(" ");
 
@@ -703,11 +694,6 @@
       document.getElementById("tNo").textContent = ticketCode;
       document.getElementById("stubNo").textContent = ticketCode + " • PAS MASUK";
       document.getElementById("tName").textContent = String(t["NAMA"] || "-").toUpperCase();
-      document.getElementById("tIcLabel").textContent = matchedByPhone
-        ? "No. Telefon (4 Akhir)"
-        : "No. KP / Passport (4 Akhir)";
-      document.getElementById("tIcMask").textContent = "••••" + last4;
-      document.getElementById("tPkg").textContent = t["TIKET & PAKEJ"] || "-";
       document.getElementById("tSession").textContent = t["INSTRUKTOR"] || "-";
       lockView(false);
       ticketStage.style.display = "block";
@@ -787,7 +773,7 @@
         statusBox.textContent = matchedByPhone
           ? "✓ Tiket sah ditemui (padanan No. Telefon)."
           : "✓ Tiket sah ditemui.";
-        renderTicket(ticket, matchedByPhone);
+        renderTicket(ticket);
       } catch (e) {
         statusBox.className = "status err";
         statusBox.textContent = "Gagal membaca Sheet. Pastikan akses Sheet ditetapkan kepada 'Anyone with the link' (Viewer).";
