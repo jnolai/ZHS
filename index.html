@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070912" />
   <title>Semak Tiket — GRAND OPENING ZHS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-dark: #070912;
@@ -452,7 +449,7 @@
     }
     .privacy-shield.active { display: flex; }
 
-    /* ================= SMALL BOTTOM-RIGHT JA SIGNATURE ================= */
+    /* ================= SMALL BOTTOM-RIGHT JA SIGN ================= */
     footer {
       position: fixed;
       right: 16px;
@@ -461,55 +458,44 @@
       pointer-events: none;
     }
 
-    .ja-signature {
+    .ja-sign-wrap {
       display: inline-flex;
-      flex-direction: column;
       align-items: flex-end;
-      justify-content: center;
-      padding: 2px 6px;
-      opacity: 0.72;
+      justify-content: flex-end;
+      padding: 2px 4px;
+      opacity: 0.78;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    .ja-signature:hover {
+    .ja-sign-wrap:hover {
       opacity: 1;
       transform: translateY(-1px);
     }
 
-    .ja-monogram {
-      font-family: "Great Vibes", "Cinzel", Georgia, cursive;
-      font-size: 1.25rem;
-      line-height: 0.95;
-      letter-spacing: 1px;
-      background: linear-gradient(
-        110deg,
-        #b8860b 0%,
-        #f6e27a 32%,
-        #ffffff 50%,
-        #f6e27a 68%,
-        #b8860b 100%
-      );
-      background-size: 240% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: shimmerSweep 4s linear infinite;
-      filter: drop-shadow(0 0 6px rgba(246, 226, 122, 0.25));
-      transform: rotate(-3deg);
-    }
-
-    .ja-flourish {
-      width: 34px;
-      height: 6px;
-      margin-top: -3px;
+    .ja-sign-svg {
+      width: 58px;
+      height: 26px;
       overflow: visible;
+      filter: drop-shadow(0 0 6px rgba(246, 226, 122, 0.24));
     }
 
-    .ja-flourish path {
+    .ja-sign-stroke {
       fill: none;
-      stroke: url(#jaGoldGrad);
-      stroke-width: 1.5;
+      stroke: url(#jaSignGold);
       stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ja-sign-sweep {
+      stroke-dasharray: 26 140;
+      stroke-dashoffset: 166;
+      animation: signTrace 4.8s ease-in-out infinite;
+    }
+
+    @keyframes signTrace {
+      0% { stroke-dashoffset: 166; opacity: 0.15; }
+      35% { stroke-dashoffset: 0; opacity: 0.95; }
+      75%, 100% { stroke-dashoffset: -166; opacity: 0.15; }
     }
 
     @media (max-width: 700px) {
@@ -582,17 +568,47 @@
     </section>
 
     <footer>
-      <div class="ja-signature" aria-label="JA Signature" title="JA">
-        <span class="ja-monogram">JA</span>
-        <svg class="ja-flourish" viewBox="0 0 80 12" aria-hidden="true">
+      <div class="ja-sign-wrap" aria-label="JA Signature" title="JA">
+        <svg class="ja-sign-svg" viewBox="0 0 120 56" role="img" aria-label="JA">
           <defs>
-            <linearGradient id="jaGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#b8860b" stop-opacity="0.2" />
-              <stop offset="50%" stop-color="#f6e27a" stop-opacity="1" />
-              <stop offset="100%" stop-color="#b8860b" stop-opacity="0.2" />
+            <linearGradient id="jaSignGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#9e7314" />
+              <stop offset="45%" stop-color="#e5c158" />
+              <stop offset="75%" stop-color="#fff1a8" />
+              <stop offset="100%" stop-color="#b8860b" />
             </linearGradient>
           </defs>
-          <path d="M4,8 Q38,1 76,6" />
+
+          <!-- Huruf J kaligrafi + swash bawah -->
+          <path
+            class="ja-sign-stroke"
+            stroke-width="3.2"
+            d="M36,15 C42,6 56,7 55,16 C54,23 47,26 44,33 C40,42 33,50 22,49 C16,48 16,42 22,41"
+          />
+          <!-- Huruf A bersambung dengan gelung unik -->
+          <path
+            class="ja-sign-stroke"
+            stroke-width="3"
+            d="M47,44 C56,30 67,15 73,14 C76,14 73,31 74,40 C75,47 83,46 92,33"
+          />
+          <path
+            class="ja-sign-stroke"
+            stroke-width="2.4"
+            d="M57,34 C65,33 72,33 78,34"
+          />
+          <!-- Garis underline halus gaya tandatangan -->
+          <path
+            class="ja-sign-stroke"
+            stroke-width="1.6"
+            opacity="0.85"
+            d="M14,50 C44,46 78,47 108,51"
+          />
+          <!-- Kilauan bergerak sepanjang sign -->
+          <path
+            class="ja-sign-stroke ja-sign-sweep"
+            stroke-width="2.2"
+            d="M36,15 C42,6 56,7 55,16 C54,23 47,26 44,33 C40,42 33,50 22,49 L108,51"
+          />
         </svg>
       </div>
     </footer>
